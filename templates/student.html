@@ -13,6 +13,7 @@
     <p>
         <a href="#exams">Exams</a> |
         <a href="#slots">Slots</a> |
+        <a href="#upcoming">Upcoming</a> |
         <a href="#history">History</a> |
         <a href="#results">Results</a> |
         <a href="#profile">Profile</a> |
@@ -69,8 +70,8 @@
         <h2>Available Slots</h2>
         <table border="1">
             <tr><th>Slot id</th><th>Exam</th><th>Date</th><th>Start</th><th>End</th><th>Seats left</th><th>Status</th><th>Action</th></tr>
-            {% for e in exams %}
-            {% for s in e.Slots %}
+            {% for s in slots %}
+            {% set e = s.Examination %}
             <tr>
                 <td>{{ s.Slot_ID }}</td>
                 <td>{{ e.Examination_Name }}</td>
@@ -86,10 +87,13 @@
                     <form method="POST" action="{{ url_for('student_book', slot_id=s.Slot_ID) }}">
                         <button type="submit">Book</button>
                     </form>
+                    {% else %}
+                    Full
                     {% endif %}
                 </td>
             </tr>
-            {% endfor %}
+            {% else %}
+            <tr><td colspan="8">No slots available right now.</td></tr>
             {% endfor %}
         </table>
     </section>

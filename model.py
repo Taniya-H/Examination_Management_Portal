@@ -204,7 +204,7 @@ class Booking(db.Model):
 
     Booking_Date = db.Column(
         db.DateTime,
-        default=datetime.utcnow,
+        default=datetime.now,
         nullable=False
     )
 
@@ -291,7 +291,7 @@ class Evaluation(db.Model):
 
     Evaluated_At = db.Column(
         db.DateTime,
-        default=datetime.utcnow,
+        default=datetime.now,
         nullable=False
     )
 

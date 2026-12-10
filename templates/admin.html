@@ -71,12 +71,14 @@
                     </form>
                 </td>
             </tr>
+            {% else %}
+            <tr><td colspan="6">No courses yet.</td></tr>
             {% endfor %}
         </table>
 
         <details>
             <summary>+ New Course</summary>
-            <form method="POST" action="{{ url_for('admin_add_course') }}">
+            <form method="POST" action="{{ url_for('admin_courses') }}">
                 Code: <input type="text" name="Course_Code" required><br>
                 Name: <input type="text" name="Course_Name" required><br>
                 Description: <input type="text" name="Description" required><br>
@@ -168,7 +170,7 @@
                             </tr>
                             {% endfor %}
                         </table>
-                        <form method="POST" action="{{ url_for('admin_add_rubric', exam_id=e.Examination_ID) }}">
+                        <form method="POST" action="{{ url_for('admin_rubrics', exam_id=e.Examination_ID) }}">
                             <b>New rubric</b><br>
                             Criteria: <input type="text" name="Criterion_Name" required><br>
                             Max marks: <input type="number" min="0.5" step="0.5" name="Maximum_Marks" required><br>
@@ -189,10 +191,10 @@
 
         <details>
             <summary>+ New Exam</summary>
-            <form method="POST" action="{{ url_for('admin_add_exam') }}">
+            <form method="POST" action="{{ url_for('admin_new_exam') }}">
                 Course:
-                <select name="Course_ID">
-                    {% for c in courses %}<option value="{{ c.Course_ID }}">{{ c.Course_Code }}</option>{% endfor %}
+                <select name="Course_ID" required>
+                    {% for c in active_courses %}<option value="{{ c.Course_ID }}">{{ c.Course_Code }}</option>{% endfor %}
                 </select><br>
                 Name: <input type="text" name="Examination_Name" required><br>
                 Type:
@@ -246,7 +248,7 @@
 
         <details>
             <summary>+ Add Examiner</summary>
-            <form method="POST" action="{{ url_for('admin_add_examiner') }}">
+            <form method="POST" action="{{ url_for('admin_examiners') }}">
                 Name: <input type="text" name="Name" required><br>
                 Email: <input type="email" name="Email" required><br>
                 Password: <input type="password" name="Password" required><br>
@@ -262,7 +264,7 @@
     <section id="students">
         <h2>Students</h2>
         <table border="1">
-            <tr><th>Id</th><th>Name</th><th>Email</th><th>Active</th><th>Bookings</th></tr>
+            <tr><th>Id</th><th>Name</th><th>Email</th><th>Active</th><th>Bookings</th><th>Action</th></tr>
             {% for s in students %}
             <tr>
                 <td>{{ s.User_ID }}</td>
@@ -270,7 +272,22 @@
                 <td>{{ s.Email }}</td>
                 <td>{{ 'Yes' if s.Is_Active else 'No' }}</td>
                 <td>{{ s.Bookings|length }}</td>
+                <td>
+                    <details>
+                        <summary>Edit</summary>
+                        <form method="POST" action="{{ url_for('admin_edit_student', student_id=s.User_ID) }}">
+                            Name: <input type="text" name="Name" value="{{ s.Name }}" required><br>
+                            Email: <input type="email" name="Email" value="{{ s.Email }}" required><br>
+                            <button type="submit">Update</button>
+                        </form>
+                    </details>
+                    <form method="POST" action="{{ url_for('admin_student_action', student_id=s.User_ID, action='deactivate' if s.Is_Active else 'activate') }}">
+                        <button type="submit">{{ 'Deactivate' if s.Is_Active else 'Activate' }}</button>
+                    </form>
+                </td>
             </tr>
+            {% else %}
+            <tr><td colspan="6">No students registered yet.</td></tr>
             {% endfor %}
         </table>
     </section>
@@ -280,7 +297,7 @@
     <section id="slots">
         <h2>All Slots</h2>
         <table border="1">
-            <tr><th>Id</th><th>Exam</th><th>Date</th><th>Start</th><th>End</th><th>Seats</th><th>Status</th><th>Examiner</th></tr>
+            <tr><th>Id</th><th>Exam</th><th>Date</th><th>Start</th><th>End</th><th>Seats</th><th>Status</th><th>Examiner</th><th>Action</th></tr>
             {% for s in slots %}
             <tr>
                 <td>{{ s.Slot_ID }}</td>
@@ -297,8 +314,30 @@
                         </select>
                         <button type="submit">Change</button>
                     </form>
+                    <small>Current: {{ s.Examiner.Name }}</small>
+                </td>
+                <td>
+                    {% if s.Status not in ['Cancelled', 'Completed'] %}
+                    <details>
+                        <summary>Edit</summary>
+                        <form method="POST" action="{{ url_for('admin_edit_slot', slot_id=s.Slot_ID) }}">
+                            Date: <input type="date" name="Date" value="{{ s.Date.strftime('%Y-%m-%d') }}" required><br>
+                            Start time: <input type="time" name="Start_Time" value="{{ s.Start_Time.strftime('%H:%M') }}" required><br>
+                            End time: <input type="time" name="End_Time" value="{{ s.End_Time.strftime('%H:%M') }}" required><br>
+                            Max capacity (min {{ [1, active_bookings(s)|length]|max }}): <input type="number" min="{{ [1, active_bookings(s)|length]|max }}" name="Maximum_Student_Capacity" value="{{ s.Maximum_Student_Capacity }}" required><br>
+                            <button type="submit">Update</button>
+                        </form>
+                    </details>
+                    <form method="POST" action="{{ url_for('admin_cancel_slot', slot_id=s.Slot_ID) }}">
+                        <button type="submit">Cancel slot</button>
+                    </form>
+                    {% else %}
+                    -
+                    {% endif %}
                 </td>
             </tr>
+            {% else %}
+            <tr><td colspan="9">No slots created yet.</td></tr>
             {% endfor %}
         </table>
     </section>
@@ -318,18 +357,25 @@
                 <td>{{ b.Booking_Date.strftime('%d %b %Y %H:%M') }}</td>
                 <td>{{ b.Status }}</td>
                 <td>
-                    {% if b.Status == 'Booked' %}
+                    {% set options = reschedule_options(b) if b.Status == 'Booked' else [] %}
+                    {% if options %}
                     <form method="POST" action="{{ url_for('admin_reschedule', booking_id=b.Booking_ID) }}">
                         <select name="Slot_ID">
-                            {% for s in b.Slot.Examination.Slots if s.Slot_ID != b.Slot_ID and s.Status == 'Available' %}
-                            <option value="{{ s.Slot_ID }}">#{{ s.Slot_ID }} {{ s.Date }} {{ s.Start_Time.strftime('%H:%M') }}</option>
+                            {% for s in options %}
+                            <option value="{{ s.Slot_ID }}">#{{ s.Slot_ID }} {{ s.Date }} {{ s.Start_Time.strftime('%H:%M') }} ({{ s.Available_Seats }} free)</option>
                             {% endfor %}
                         </select>
                         <button type="submit">Move</button>
                     </form>
+                    {% elif b.Status == 'Booked' %}
+                    No other free slot
+                    {% else %}
+                    -
                     {% endif %}
                 </td>
             </tr>
+            {% else %}
+            <tr><td colspan="7">No bookings yet.</td></tr>
             {% endfor %}
         </table>
     </section>

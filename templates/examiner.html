@@ -58,9 +58,15 @@
                             <button type="submit">Save</button>
                         </form>
                     </details>
+                    {% elif e.Status == 'Slot Creation' %}
+                    Slot creation dates not active now
+                    {% else %}
+                    -
                     {% endif %}
                 </td>
             </tr>
+            {% else %}
+            <tr><td colspan="9">No examinations assigned yet.</td></tr>
             {% endfor %}
         </table>
     </section>
@@ -103,15 +109,18 @@
                 <td>{{ b.Status }}</td>
                 <td>{% if b.Status == 'Completed' %}{{ total(b) }} / {{ s.Examination.Maximum_Marks }}{% else %}-{% endif %}</td>
                 <td>
+                    {% if not can_evaluate(s) %}
+                    {{ 'Results published' if s.Examination.Status == 'Completed' else 'Evaluation opens with booking' }}
+                    {% else %}
                     <details>
-                        <summary>Rubrics</summary>
+                        <summary>{{ 'Re-evaluate' if b.Status == 'Completed' else 'Evaluate' }}</summary>
                         {% if s.Examination.Rubrics %}
                         <form method="POST" action="{{ url_for('examiner_evaluate', booking_id=b.Booking_ID) }}">
                             {% for r in s.Examination.Rubrics %}
                             {% set ev = evaluation_of(b, r) %}
                             {{ r.Criterion_Name }} (max {{ r.Maximum_Marks }}):
-                            <input type="number" min="0" max="{{ r.Maximum_Marks }}" step="0.5" name="marks_{{ r.Rubric_ID }}" value="{{ ev.Marks_Awarded if ev }}" required>
-                            Remarks: <input type="text" name="remarks_{{ r.Rubric_ID }}" value="{{ ev.Remarks if ev and ev.Remarks }}">
+                            <input type="number" min="0" max="{{ r.Maximum_Marks }}" step="0.5" name="marks_{{ r.Rubric_ID }}" value="{{ ev.Marks_Awarded if ev else '' }}" required>
+                            Remarks: <input type="text" name="remarks_{{ r.Rubric_ID }}" value="{{ ev.Remarks if ev and ev.Remarks else '' }}">
                             <br>
                             {% endfor %}
                             <button type="submit">Submit</button>
@@ -120,6 +129,7 @@
                         <p>No rubrics defined for this examination yet.</p>
                         {% endif %}
                     </details>
+                    {% endif %}
                 </td>
             </tr>
             {% else %}
