@@ -8,7 +8,8 @@ import os
 from datetime import datetime, date
 from functools import wraps
 
-from flask import Flask, render_template, redirect, url_for, request, session, flash, abort
+from flask import Flask, render_template, redirect, url_for, request, flash, abort
+from flask_login import (LoginManager, current_user, login_user, logout_user, login_required)
 from sqlalchemy import or_
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -23,6 +24,18 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key-change-m
 
 db.init_app(app)
 
+login_manager = LoginManager()
+login_manager.init_app(app)
+
+login_manager.login_view = "auth"
+login_manager.login_message = "Please log in first."
+
+@login_manager.user_loader
+def load_user(user_id):
+    try:
+        return db.session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        return None
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -53,10 +66,6 @@ with app.app_context():
 # ---------------------------------------------------------------------------
 # Helper functions
 # ---------------------------------------------------------------------------
-def current_user():
-    uid = session.get("user_id")
-    return db.session.get(User, uid) if uid else None
-
 
 def home_for(user):
     return {"Admin": "admin_dashboard",
@@ -70,28 +79,28 @@ def back_to(endpoint, section=""):
 
 
 def role_required(role):
-    """Only lets a logged-in, active user with this role in.
-    The view receives the user as its first argument."""
     def decorator(view):
         @wraps(view)
         def wrapped(*args, **kwargs):
-            user = current_user()
-            if user is None:
-                flash("Please log in first.")
-                return redirect(url_for("auth"))
+
+            user = current_user
+
             if not user.Is_Active:
-                session.clear()
+                logout_user()
                 flash("Your account is inactive.")
                 return redirect(url_for("auth"))
+
             if role == "Examiner" and user.Role == "Examiner" and not user.Is_Approved:
-                session.clear()
+                logout_user()
                 flash("Your account is awaiting Admin approval.")
                 return redirect(url_for("auth"))
+
             if user.Role != role:
                 flash("You do not have permission to view that page.")
                 return redirect(url_for(home_for(user)))
+
             return view(user, *args, **kwargs)
-        return wrapped
+        return login_required(wrapped)
     return decorator
 
 
@@ -297,9 +306,10 @@ def not_found(e):
 # ---------------------------------------------------------------------------
 @app.route("/")
 def index():
-    user = current_user()
-    if user:
-        return redirect(url_for(home_for(user)))
+
+    if current_user.is_authenticated:
+        return redirect(url_for(home_for(current_user)))
+
     return redirect(url_for("auth"))
 
 
@@ -329,10 +339,8 @@ def login():
         flash("Your account is awaiting Admin approval.")
         return redirect(url_for("auth"))
 
-    session.clear()
-    session["user_id"] = user.User_ID
+    login_user(user)
     return redirect(url_for(home_for(user)))
-
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -377,8 +385,11 @@ def register():
 
 
 @app.route("/logout")
+@login_required
 def logout():
-    session.clear()
+
+    logout_user()
+
     flash("You have been logged out.")
     return redirect(url_for("auth"))
 

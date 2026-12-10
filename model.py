@@ -1,6 +1,7 @@
 
 from datetime import datetime
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
 
 db = SQLAlchemy()
 
@@ -8,8 +9,7 @@ db = SQLAlchemy()
 # 1. USER
 # Stores Admin, Examiner and Student accounts
 
-class User(db.Model):
-
+class User(UserMixin, db.Model):
     __tablename__ = "User"
 
     User_ID = db.Column(db.Integer, primary_key=True)
@@ -19,6 +19,13 @@ class User(db.Model):
     Role = db.Column(db.String(20), nullable=False)
     Is_Active = db.Column(db.Boolean, default=True, nullable=False)
     Is_Approved = db.Column(db.Boolean, default=False, nullable=False)
+
+    def get_id(self):
+        return str(self.User_ID)
+
+@property
+def is_active(self):
+    return bool(self.Is_Active)
 
     Examiner_Profile = db.relationship(
         "Examiner_Profile",
