@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMP | Examiner</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/examiner.css') }}">
+</head>
+
+<body>
+    <h1>Examination Management Portal - Examiner</h1>
+    <p>
+        <a href="#exams">Exams</a> |
+        <a href="#slots">Slots</a> |
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </p>
+    <hr>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p><b>{{ message }}</b></p>
+        {% endfor %}
+    {% endwith %}
+
+    <h2>Welcome, {{ user.Name }}</h2>
+    <ul>
+        <li>Slots created: {{ slots|length }}</li>
+        <li>Students booked: {{ booked_students }}</li>
+        <li>Pending evaluations: {{ pending_evaluations }}</li>
+    </ul>
+    <hr>
+
+    <!-- ASSIGNED EXAMS -->
+    <section id="exams">
+        <h2>Assigned Exams</h2>
+        <table border="1">
+            <tr><th>Id</th><th>Course</th><th>Name</th><th>Type</th><th>Duration</th><th>Max marks</th><th>Status</th><th>Slot creation period</th><th>Action</th></tr>
+            {% for e in exams %}
+            <tr>
+                <td>{{ e.Examination_ID }}</td>
+                <td>{{ e.Course.Course_Code }}</td>
+                <td>{{ e.Examination_Name }}</td>
+                <td>{{ e.Examination_Type }}</td>
+                <td>{{ e.Duration }}</td>
+                <td>{{ e.Maximum_Marks }}</td>
+                <td>{{ e.Status }}</td>
+                <td>{{ e.Slot_Creation_Start_Date.strftime('%d %b %Y %H:%M') }} to {{ e.Slot_Creation_End_Date.strftime('%d %b %Y %H:%M') }}</td>
+                <td>
+                    {% if can_create(e) %}
+                    <details>
+                        <summary>+ Create Slot</summary>
+                        <form method="POST" action="{{ url_for('examiner_add_slot', exam_id=e.Examination_ID) }}">
+                            Date: <input type="date" name="Date" required><br>
+                            Start time: <input type="time" name="Start_Time" required><br>
+                            End time: <input type="time" name="End_Time" required><br>
+                            Max capacity: <input type="number" min="1" name="Maximum_Student_Capacity" required><br>
+                            <button type="submit">Save</button>
+                        </form>
+                    </details>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+    <hr>
+
+    <!-- SLOTS, BOOKED STUDENTS AND EVALUATION -->
+    <section id="slots">
+        <h2>My Slots</h2>
+        {% for s in slots %}
+        <h3>Slot #{{ s.Slot_ID }}: {{ s.Examination.Examination_Name }}</h3>
+        <p>
+            {{ s.Date }}, {{ s.Start_Time.strftime('%H:%M') }} - {{ s.End_Time.strftime('%H:%M') }} |
+            Seats {{ s.Available_Seats }} / {{ s.Maximum_Student_Capacity }} | Status: {{ s.Status }}
+        </p>
+
+        {% if editable(s) %}
+        <details>
+            <summary>Edit slot</summary>
+            <form method="POST" action="{{ url_for('examiner_edit_slot', slot_id=s.Slot_ID) }}">
+                Date: <input type="date" name="Date" value="{{ s.Date.strftime('%Y-%m-%d') }}" required><br>
+                Start time: <input type="time" name="Start_Time" value="{{ s.Start_Time.strftime('%H:%M') }}" required><br>
+                End time: <input type="time" name="End_Time" value="{{ s.End_Time.strftime('%H:%M') }}" required><br>
+                Max capacity: <input type="number" min="1" name="Maximum_Student_Capacity" value="{{ s.Maximum_Student_Capacity }}" required><br>
+                <button type="submit">Update</button>
+            </form>
+        </details>
+        <form method="POST" action="{{ url_for('examiner_delete_slot', slot_id=s.Slot_ID) }}">
+            <button type="submit">Delete slot</button>
+        </form>
+        {% endif %}
+
+        <h4>Booked Slots</h4>
+        <table border="1">
+            <tr><th>Booking id</th><th>Student id</th><th>Student</th><th>Status</th><th>Marks</th><th>Action</th></tr>
+            {% for b in active_bookings(s) %}
+            <tr>
+                <td>{{ b.Booking_ID }}</td>
+                <td>{{ b.Student_ID }}</td>
+                <td>{{ b.Student.Name }}</td>
+                <td>{{ b.Status }}</td>
+                <td>{% if b.Status == 'Completed' %}{{ total(b) }} / {{ s.Examination.Maximum_Marks }}{% else %}-{% endif %}</td>
+                <td>
+                    <details>
+                        <summary>Rubrics</summary>
+                        {% if s.Examination.Rubrics %}
+                        <form method="POST" action="{{ url_for('examiner_evaluate', booking_id=b.Booking_ID) }}">
+                            {% for r in s.Examination.Rubrics %}
+                            {% set ev = evaluation_of(b, r) %}
+                            {{ r.Criterion_Name }} (max {{ r.Maximum_Marks }}):
+                            <input type="number" min="0" max="{{ r.Maximum_Marks }}" step="0.5" name="marks_{{ r.Rubric_ID }}" value="{{ ev.Marks_Awarded if ev }}" required>
+                            Remarks: <input type="text" name="remarks_{{ r.Rubric_ID }}" value="{{ ev.Remarks if ev and ev.Remarks }}">
+                            <br>
+                            {% endfor %}
+                            <button type="submit">Submit</button>
+                        </form>
+                        {% else %}
+                        <p>No rubrics defined for this examination yet.</p>
+                        {% endif %}
+                    </details>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No students booked.</td></tr>
+            {% endfor %}
+        </table>
+        <hr>
+        {% else %}
+        <p>You have not created any slots yet.</p>
+        {% endfor %}
+    </section>
+
+    <footer>
+        <p>Examination Management Portal</p>
+    </footer>
+</body>
+</html>

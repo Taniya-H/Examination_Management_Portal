@@ -1,0 +1,159 @@
+/* EMP shared theme. Bootstrap 5.3 is loaded separately in the HTML head. */
+:root {
+  --emp-primary: #3157d5;
+  --emp-primary-dark: #2444b5;
+  --emp-ink: #172033;
+  --emp-muted: #667085;
+  --emp-surface: #ffffff;
+  --emp-bg: #f4f6fb;
+  --emp-border: #e4e8f0;
+  --emp-radius: 14px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 32px clamp(16px, 4vw, 56px);
+  background: var(--emp-bg);
+  color: var(--emp-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+body > h1, body > p, body > hr, body > section, body > ul,
+body > footer, body > h2, body > form, body > input[type="radio"],
+body > label {
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+h1 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+h2 { margin: 0 0 18px; font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.1rem; font-weight: 700; }
+p { color: var(--emp-muted); }
+hr { margin: 28px auto; border: 0; border-top: 1px solid var(--emp-border); opacity: 1; }
+body > p:first-of-type {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  margin-top: 16px; margin-bottom: 24px;
+}
+a { color: var(--emp-primary); text-decoration: none; font-weight: 600; }
+a:hover { color: var(--emp-primary-dark); text-decoration: underline; }
+section {
+  margin-top: 24px;
+  margin-bottom: 24px;
+  padding: clamp(18px, 2.5vw, 28px);
+  background: var(--emp-surface);
+  border: 1px solid var(--emp-border);
+  border-radius: var(--emp-radius);
+  box-shadow: 0 5px 20px rgba(22, 34, 66, .045);
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  min-width: 680px;
+  margin: 14px 0 22px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--emp-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  font-size: .92rem;
+}
+th {
+  padding: 12px 14px;
+  background: #f0f3fa;
+  color: #344054;
+  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--emp-border);
+}
+td {
+  padding: 11px 14px;
+  vertical-align: middle;
+  border-bottom: 1px solid #edf0f5;
+}
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover, table tr:hover td { background: #fafbff; }
+form { margin: 8px 0; }
+label { display: inline-block; margin-bottom: 6px; color: #344054; font-weight: 600; }
+input, select, textarea {
+  max-width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  color: var(--emp-ink);
+  background: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--emp-primary);
+  box-shadow: 0 0 0 .2rem rgba(49, 87, 213, .14);
+}
+button, input[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid var(--emp-primary);
+  border-radius: 8px;
+  background: var(--emp-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
+}
+button:hover, input[type="submit"]:hover { background: var(--emp-primary-dark); }
+button:active { transform: translateY(1px); }
+details {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--emp-border);
+  border-radius: 10px;
+  background: #fbfcff;
+}
+summary { color: var(--emp-primary); font-weight: 700; cursor: pointer; }
+details form { padding-top: 10px; }
+details input, details select { margin: 4px 6px 8px 0; }
+ul { padding-left: 22px; }
+li { margin: 5px 0; }
+footer {
+  padding: 18px 0 4px;
+  color: var(--emp-muted);
+  text-align: center;
+}
+footer p { font-size: .9rem; }
+@media (max-width: 700px) {
+  body { padding: 20px 12px; }
+  section { padding: 16px; }
+  table { font-size: .85rem; }
+  td, th { padding: 9px 10px; }
+  body > p:first-of-type { gap: 10px 14px; }
+}
+
+/* Admin dashboard */
+body > h1 { color: #1d2b53; }
+body > ul {
+  max-width: 1440px;
+  padding: 18px 24px 18px 42px;
+  background: linear-gradient(120deg, #eef2ff, #fff);
+  border: 1px solid #dfe6ff;
+  border-radius: var(--emp-radius);
+}
+body > ul li { font-weight: 600; }
+#search form {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+#search input { min-width: min(280px, 100%); }
+#examinations details table { min-width: 520px; }
+td form { display: inline-block; margin: 3px 4px 3px 0; }
+td button { min-height: 34px; padding: 6px 11px; font-size: .86rem; }

@@ -1,0 +1,307 @@
+/* =========================================================
+   EMP Authentication Page
+   Works with the existing auth.html markup.
+   Login/Register switching is handled with CSS radio selectors.
+   ========================================================= */
+
+:root {
+    --emp-ink: #17213b;
+    --emp-muted: #6d7892;
+    --emp-primary: #5b5ce2;
+    --emp-primary-dark: #4142c8;
+    --emp-border: #e4e8f2;
+    --emp-field: #f8f9fd;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    background:
+        radial-gradient(circle at 12% 16%, rgba(105, 111, 255, 0.34), transparent 30%),
+        radial-gradient(circle at 88% 82%, rgba(34, 211, 238, 0.22), transparent 28%),
+        linear-gradient(135deg, #111a35 0%, #242b59 48%, #343b78 100%);
+}
+
+body {
+    width: min(100% - 32px, 510px);
+    min-height: 620px;
+    margin: 6vh auto;
+    padding: 42px 44px 28px;
+    color: var(--emp-ink);
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 26px;
+    box-shadow: 0 28px 80px rgba(5, 12, 38, 0.34);
+    position: relative;
+    overflow: hidden;
+    animation: emp-card-in 550ms ease both;
+}
+
+/* Small portal label above the heading */
+body::before {
+    content: "●  EMP  /  EXAMINATION PORTAL";
+    display: block;
+    margin-bottom: 18px;
+    color: var(--emp-primary);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+    color: #151e39;
+    font-size: clamp(1.65rem, 5vw, 2.05rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.045em;
+    text-align: center;
+}
+
+body > p {
+    margin: 12px 0 22px;
+    color: var(--emp-muted);
+    font-size: 0.94rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+hr {
+    display: none;
+}
+
+/* Hide the actual radio controls while keeping them keyboard accessible. */
+#login,
+#register {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+/* The two labels become the segmented Login / Register switch. */
+label[for="login"],
+label[for="register"] {
+    display: inline-flex;
+    width: calc(50% - 5px);
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    margin: 7px 0 24px;
+    padding: 12px 16px;
+    color: #66718c;
+    background: #f0f2f9;
+    border: 1px solid #e8ebf4;
+    border-radius: 13px;
+    cursor: pointer;
+    font-size: 0.94rem;
+    font-weight: 750;
+    transition: color 180ms ease, background 180ms ease,
+                border-color 180ms ease, box-shadow 180ms ease,
+                transform 180ms ease;
+    user-select: none;
+}
+
+label[for="login"]:hover,
+label[for="register"]:hover {
+    color: var(--emp-primary);
+    background: #e9eaff;
+}
+
+#login:checked + label,
+#register:checked + label {
+    color: #fff;
+    background: linear-gradient(135deg, #6869f0, #4849ce);
+    border-color: transparent;
+    box-shadow: 0 8px 18px rgba(82, 83, 218, 0.27);
+}
+
+#login:focus-visible + label,
+#register:focus-visible + label {
+    outline: 3px solid rgba(91, 92, 226, 0.3);
+    outline-offset: 3px;
+}
+
+/* Form panel */
+section {
+    padding-top: 2px;
+    animation: emp-panel-in 260ms ease both;
+}
+
+section h2 {
+    margin: 0 0 22px;
+    color: #202a48;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+
+form br {
+    display: none;
+}
+
+form label {
+    display: block;
+    margin: 16px 0 8px;
+    color: #394560;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+form input,
+form select {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    color: #202a48;
+    background: var(--emp-field);
+    border: 1px solid var(--emp-border);
+    border-radius: 11px;
+    outline: none;
+    font: inherit;
+    font-size: 0.94rem;
+    transition: border-color 160ms ease, box-shadow 160ms ease,
+                background 160ms ease;
+}
+
+form input::placeholder {
+    color: #a0a8ba;
+}
+
+form input:focus,
+form select:focus {
+    background: #fff;
+    border-color: var(--emp-primary);
+    box-shadow: 0 0 0 4px rgba(91, 92, 226, 0.12);
+}
+
+form select {
+    cursor: pointer;
+}
+
+form button {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 25px;
+    padding: 13px 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #6869f0, #4849ce);
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(82, 83, 218, 0.22);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.96rem;
+    font-weight: 800;
+    transition: transform 180ms ease, box-shadow 180ms ease,
+                filter 180ms ease;
+}
+
+form button:hover {
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 24px rgba(82, 83, 218, 0.3);
+}
+
+form button:active {
+    transform: translateY(0);
+}
+
+/* CSS-only switching. The checked radio controls which section is visible. */
+#register-section {
+    display: none;
+}
+
+#register:checked ~ #login-section {
+    display: none;
+}
+
+#register:checked ~ #register-section {
+    display: block;
+}
+
+#login:checked ~ #register-section {
+    display: none;
+}
+
+footer {
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid #edf0f6;
+    color: #9aa2b4;
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+footer p {
+    margin: 0;
+}
+
+@keyframes emp-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes emp-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 560px) {
+    body {
+        width: min(100% - 22px, 510px);
+        min-height: auto;
+        margin: 18px auto;
+        padding: 30px 23px 22px;
+        border-radius: 21px;
+    }
+
+    body::before {
+        font-size: 0.65rem;
+    }
+
+    h1 {
+        font-size: 1.65rem;
+    }
+
+    label[for="login"],
+    label[for="register"] {
+        min-height: 45px;
+        font-size: 0.88rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
