@@ -23,9 +23,9 @@ class User(UserMixin, db.Model):
     def get_id(self):
         return str(self.User_ID)
 
-@property
-def is_active(self):
-    return bool(self.Is_Active)
+    @property
+    def is_active(self):
+        return bool(self.Is_Active)
 
     Examiner_Profile = db.relationship(
         "Examiner_Profile",
@@ -37,6 +37,7 @@ def is_active(self):
         "Booking",
         back_populates="Student"
     )
+
 
 
 # 2. COURSE

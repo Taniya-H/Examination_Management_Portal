@@ -9,6 +9,7 @@ from datetime import datetime, date
 from functools import wraps
 
 from flask import Flask, render_template, redirect, url_for, request, flash, abort
+from seed_demo_users import seed_demo_users
 from flask_login import (LoginManager, current_user, login_user, logout_user, login_required)
 from sqlalchemy import or_
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -44,23 +45,11 @@ EXAM_TYPES = ["Viva", "Practical", "Project Demo", "Assessment"]
 EXAM_STATUSES = ["Draft", "Slot Creation", "Booking Open", "Closed", "Completed"]
 COURSE_STATUSES = ["Active", "Inactive"]
 
-ADMIN_EMAIL = "admin@example.com"
-ADMIN_PASSWORD = "admin123"
-
-
-def create_default_admin():
-    """The Admin must pre-exist, so create one if the database has none."""
-    if User.query.filter_by(Role="Admin").first() is None:
-        db.session.add(User(Name="Admin", Email=ADMIN_EMAIL,
-                            Password=generate_password_hash(ADMIN_PASSWORD),
-                            Role="Admin", Is_Active=True, Is_Approved=True))
-        db.session.commit()
-
 
 # Tables are created programmatically (no manual DB creation)
 with app.app_context():
     db.create_all()
-    create_default_admin()
+    seed_demo_users()
 
 
 # ---------------------------------------------------------------------------

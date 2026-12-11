@@ -33,11 +33,49 @@ python app.py
 
 Open http://127.0.0.1:5000/
 
-## Default Admin
+```
 
-- Email: `admin@example.com`
-- Password: `admin123`
-- Role: Admin
+## Demo Accounts
+
+The application also supports pre-configured demo accounts for testing and demonstration.
+
+### Admins
+All Admin accounts use the password `Admin123`.
+
+- `admin2@example.com` 
+- `admin3@example.com` 
+- `admin4@example.com` 
+- `admin5@example.com` 
+- `admin6@example.com` 
+- `admin7@example.com` 
+
+### Teachers (Examiners)
+
+All teacher accounts use the password `Teacher123`.
+
+- `priya.teacher@example.com`
+- `arjun.teacher@example.com`
+- `sneha.teacher@example.com`
+- `rohan.teacher@example.com`
+- `ananya.teacher@example.com`
+- `vikram.teacher@example.com`
+- `kavya.teacher@example.com`
+
+### Students
+
+All student accounts use the password `Student123`.
+
+- `riya.student@example.com`
+- `kabir.student@example.com`
+- `meera.student@example.com`
+- `aarav.student@example.com`
+- `diya.student@example.com`
+- `ishaan.student@example.com`
+- `sana.student@example.com`
+
+**Note:** Demo accounts are created by `seed_demo_users.py` when the seeding function is called during application startup. Existing accounts are skipped to prevent duplicates.
+
+These credentials are intended for development and demonstration purposes only.
 
 ## Demo Workflow
 
